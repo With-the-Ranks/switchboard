@@ -2,12 +2,15 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 14.4 (Ubuntu 14.4-1.pgdg18.04+1)
--- Dumped by pg_dump version 14.4 (Ubuntu 14.4-1.pgdg18.04+1)
+\restrict igZjhV2NqouFddmPFphqVoOM3JnXb9BQFtNxfBCTDzTK1G5qyYbN2cg6zYlhoV5
+
+-- Dumped from database version 18.3 (Ubuntu 18.3-1.pgdg22.04+1)
+-- Dumped by pg_dump version 18.3 (Ubuntu 18.3-1.pgdg22.04+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
@@ -17,16 +20,16 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
--- Name: public; Type: SCHEMA; Schema: -; Owner: postgres
+-- Name: public; Type: SCHEMA; Schema: -; Owner: pg_database_owner
 --
 
 CREATE SCHEMA public;
 
 
-ALTER SCHEMA public OWNER TO postgres;
+ALTER SCHEMA public OWNER TO pg_database_owner;
 
 --
--- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: postgres
+-- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: pg_database_owner
 --
 
 COMMENT ON SCHEMA public IS 'standard public schema';
@@ -3184,7 +3187,7 @@ CREATE VIEW billing.past_month_inbound_sms AS
   ORDER BY clients.name, sending_accounts.service;
 
 
-ALTER TABLE billing.past_month_inbound_sms OWNER TO postgres;
+ALTER VIEW billing.past_month_inbound_sms OWNER TO postgres;
 
 --
 -- Name: accesses; Type: TABLE; Schema: lookup; Owner: postgres
@@ -3224,18 +3227,18 @@ CREATE VIEW billing.past_month_lrn_usage AS
      JOIN billing.clients ON ((clients.id = client_counts.client_id)));
 
 
-ALTER TABLE billing.past_month_lrn_usage OWNER TO postgres;
+ALTER VIEW billing.past_month_lrn_usage OWNER TO postgres;
 
 --
 -- Name: all_phone_numbers; Type: TABLE; Schema: sms; Owner: postgres
 --
 
 CREATE TABLE sms.all_phone_numbers (
-    phone_number public.phone_number NOT NULL,
-    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    phone_number public.phone_number CONSTRAINT phone_numbers_phone_number_not_null NOT NULL,
+    created_at timestamp without time zone DEFAULT now() CONSTRAINT phone_numbers_created_at_not_null NOT NULL,
     released_at timestamp without time zone,
-    sending_location_id uuid NOT NULL,
-    id uuid DEFAULT public.uuid_generate_v1mc() NOT NULL,
+    sending_location_id uuid CONSTRAINT phone_numbers_sending_location_id_not_null NOT NULL,
+    id uuid DEFAULT public.uuid_generate_v1mc() CONSTRAINT phone_numbers_id_not_null NOT NULL,
     sold_at timestamp without time zone,
     cordoned_at timestamp without time zone
 );
@@ -3277,7 +3280,7 @@ CREATE VIEW billing.past_month_number_count AS
         END)) DESC;
 
 
-ALTER TABLE billing.past_month_number_count OWNER TO postgres;
+ALTER VIEW billing.past_month_number_count OWNER TO postgres;
 
 --
 -- Name: stripe_customer_subscriptions; Type: TABLE; Schema: billing; Owner: postgres
@@ -3386,17 +3389,17 @@ COMMENT ON TABLE lookup.phone_data IS '@omit';
 --
 
 CREATE VIEW lookup.fresh_phone_data AS
- SELECT phone_data.phone_number,
-    phone_data.carrier_name,
-    phone_data.phone_type,
-    phone_data.last_updated_at AS updated_at
+ SELECT phone_number,
+    carrier_name,
+    phone_type,
+    last_updated_at AS updated_at
    FROM lookup.phone_data
-  WHERE ((phone_data.last_updated_at > (now() - '1 year'::interval)) AND ((CURRENT_USER = 'lookup'::name) OR (CURRENT_USER = 'postgres'::name) OR (EXISTS ( SELECT 1
+  WHERE ((last_updated_at > (now() - '1 year'::interval)) AND ((CURRENT_USER = 'lookup'::name) OR (CURRENT_USER = 'postgres'::name) OR (EXISTS ( SELECT 1
            FROM lookup.accesses
           WHERE (((accesses.phone_number)::text = (phone_data.phone_number)::text) AND (accesses.accessed_at > (now() - '1 year'::interval)))))));
 
 
-ALTER TABLE lookup.fresh_phone_data OWNER TO postgres;
+ALTER VIEW lookup.fresh_phone_data OWNER TO postgres;
 
 --
 -- Name: VIEW fresh_phone_data; Type: COMMENT; Schema: lookup; Owner: postgres
@@ -3436,7 +3439,7 @@ CREATE VIEW lookup.request_results AS
   WHERE (accesses.client_id = billing.current_client_id());
 
 
-ALTER TABLE lookup.request_results OWNER TO postgres;
+ALTER VIEW lookup.request_results OWNER TO postgres;
 
 --
 -- Name: VIEW request_results; Type: COMMENT; Schema: lookup; Owner: postgres
@@ -3474,7 +3477,7 @@ CREATE SEQUENCE public.migrations_id_seq
     CACHE 1;
 
 
-ALTER TABLE public.migrations_id_seq OWNER TO postgres;
+ALTER SEQUENCE public.migrations_id_seq OWNER TO postgres;
 
 --
 -- Name: migrations_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
@@ -3505,18 +3508,18 @@ ALTER TABLE sms.from_number_mappings OWNER TO postgres;
 --
 
 CREATE VIEW sms.active_from_number_mappings AS
- SELECT from_number_mappings.profile_id,
-    from_number_mappings.to_number,
-    from_number_mappings.from_number,
-    from_number_mappings.last_used_at,
-    from_number_mappings.sending_location_id,
-    from_number_mappings.cordoned_at,
-    from_number_mappings.invalidated_at
+ SELECT profile_id,
+    to_number,
+    from_number,
+    last_used_at,
+    sending_location_id,
+    cordoned_at,
+    invalidated_at
    FROM sms.from_number_mappings
-  WHERE (from_number_mappings.invalidated_at IS NULL);
+  WHERE (invalidated_at IS NULL);
 
 
-ALTER TABLE sms.active_from_number_mappings OWNER TO postgres;
+ALTER VIEW sms.active_from_number_mappings OWNER TO postgres;
 
 --
 -- Name: area_code_capacities; Type: TABLE; Schema: sms; Owner: postgres
@@ -3687,11 +3690,11 @@ COMMENT ON TABLE sms.outbound_calls IS '@omit';
 
 CREATE TABLE sms.outbound_messages_awaiting_from_number (
     id uuid NOT NULL,
-    original_created_at timestamp without time zone NOT NULL,
+    original_created_at timestamp without time zone CONSTRAINT outbound_messages_awaiting_from_nu_original_created_at_not_null NOT NULL,
     to_number public.phone_number NOT NULL,
     estimated_segments integer,
-    sending_location_id uuid NOT NULL,
-    pending_number_request_id uuid NOT NULL,
+    sending_location_id uuid CONSTRAINT outbound_messages_awaiting_from_nu_sending_location_id_not_null NOT NULL,
+    pending_number_request_id uuid CONSTRAINT outbound_messages_awaiting_f_pending_number_request_id_not_null NOT NULL,
     send_after timestamp without time zone,
     processed_at timestamp without time zone,
     decision_stage text,
@@ -3813,7 +3816,7 @@ UNION
   WHERE (true AND (outbound_messages_awaiting_from_number.pending_number_request_id IS NULL) AND (phone_number_requests.fulfilled_at IS NULL));
 
 
-ALTER TABLE sms.pending_number_request_capacity OWNER TO postgres;
+ALTER VIEW sms.pending_number_request_capacity OWNER TO postgres;
 
 --
 -- Name: VIEW pending_number_request_capacity; Type: COMMENT; Schema: sms; Owner: postgres
@@ -3827,15 +3830,15 @@ COMMENT ON VIEW sms.pending_number_request_capacity IS '@omit';
 --
 
 CREATE VIEW sms.phone_numbers AS
- SELECT all_phone_numbers.phone_number,
-    all_phone_numbers.created_at,
-    all_phone_numbers.sending_location_id,
-    all_phone_numbers.cordoned_at
+ SELECT phone_number,
+    created_at,
+    sending_location_id,
+    cordoned_at
    FROM sms.all_phone_numbers
-  WHERE (all_phone_numbers.released_at IS NULL);
+  WHERE (released_at IS NULL);
 
 
-ALTER TABLE sms.phone_numbers OWNER TO postgres;
+ALTER VIEW sms.phone_numbers OWNER TO postgres;
 
 --
 -- Name: VIEW phone_numbers; Type: COMMENT; Schema: sms; Owner: postgres
@@ -3886,17 +3889,17 @@ COMMENT ON COLUMN sms.profile_service_configurations.updated_at IS '@omit create
 --
 
 CREATE VIEW sms.sending_accounts_as_json AS
- SELECT sending_accounts.id,
-    sending_accounts.display_name,
-    sending_accounts.service,
-    to_json(sending_accounts.twilio_credentials) AS twilio_credentials,
-    to_json(sending_accounts.telnyx_credentials) AS telnyx_credentials,
-    to_json(sending_accounts.bandwidth_credentials) AS bandwidth_credentials,
-    to_json(sending_accounts.tcr_credentials) AS tcr_credentials
+ SELECT id,
+    display_name,
+    service,
+    to_json(twilio_credentials) AS twilio_credentials,
+    to_json(telnyx_credentials) AS telnyx_credentials,
+    to_json(bandwidth_credentials) AS bandwidth_credentials,
+    to_json(tcr_credentials) AS tcr_credentials
    FROM sms.sending_accounts;
 
 
-ALTER TABLE sms.sending_accounts_as_json OWNER TO postgres;
+ALTER VIEW sms.sending_accounts_as_json OWNER TO postgres;
 
 --
 -- Name: VIEW sending_accounts_as_json; Type: COMMENT; Schema: sms; Owner: postgres
@@ -3931,7 +3934,7 @@ CREATE VIEW sms.sending_location_capacities AS
      JOIN sms.area_code_capacities ON ((((area_code_capacities.area_code)::text = (sending_location_area_codes.area_code)::text) AND (area_code_capacities.sending_account_id = sending_location_area_codes.sending_account_id))));
 
 
-ALTER TABLE sms.sending_location_capacities OWNER TO postgres;
+ALTER VIEW sms.sending_location_capacities OWNER TO postgres;
 
 --
 -- Name: telnyx_profile_service_configurations; Type: TABLE; Schema: sms; Owner: postgres
@@ -5075,62 +5078,6 @@ CREATE TRIGGER _700_sync_profile_provisioned_after_update AFTER UPDATE ON sms.to
 
 
 --
--- Name: delivery_report_forward_attempts ts_insert_blocker; Type: TRIGGER; Schema: sms; Owner: postgres
---
-
-CREATE TRIGGER ts_insert_blocker BEFORE INSERT ON sms.delivery_report_forward_attempts FOR EACH ROW EXECUTE FUNCTION _timescaledb_internal.insert_blocker();
-
-
---
--- Name: delivery_reports ts_insert_blocker; Type: TRIGGER; Schema: sms; Owner: postgres
---
-
-CREATE TRIGGER ts_insert_blocker BEFORE INSERT ON sms.delivery_reports FOR EACH ROW EXECUTE FUNCTION _timescaledb_internal.insert_blocker();
-
-
---
--- Name: inbound_message_forward_attempts ts_insert_blocker; Type: TRIGGER; Schema: sms; Owner: postgres
---
-
-CREATE TRIGGER ts_insert_blocker BEFORE INSERT ON sms.inbound_message_forward_attempts FOR EACH ROW EXECUTE FUNCTION _timescaledb_internal.insert_blocker();
-
-
---
--- Name: inbound_messages ts_insert_blocker; Type: TRIGGER; Schema: sms; Owner: postgres
---
-
-CREATE TRIGGER ts_insert_blocker BEFORE INSERT ON sms.inbound_messages FOR EACH ROW EXECUTE FUNCTION _timescaledb_internal.insert_blocker();
-
-
---
--- Name: outbound_calls ts_insert_blocker; Type: TRIGGER; Schema: sms; Owner: postgres
---
-
-CREATE TRIGGER ts_insert_blocker BEFORE INSERT ON sms.outbound_calls FOR EACH ROW EXECUTE FUNCTION _timescaledb_internal.insert_blocker();
-
-
---
--- Name: outbound_messages ts_insert_blocker; Type: TRIGGER; Schema: sms; Owner: postgres
---
-
-CREATE TRIGGER ts_insert_blocker BEFORE INSERT ON sms.outbound_messages FOR EACH ROW EXECUTE FUNCTION _timescaledb_internal.insert_blocker();
-
-
---
--- Name: outbound_messages_routing ts_insert_blocker; Type: TRIGGER; Schema: sms; Owner: postgres
---
-
-CREATE TRIGGER ts_insert_blocker BEFORE INSERT ON sms.outbound_messages_routing FOR EACH ROW EXECUTE FUNCTION _timescaledb_internal.insert_blocker();
-
-
---
--- Name: outbound_messages_telco ts_insert_blocker; Type: TRIGGER; Schema: sms; Owner: postgres
---
-
-CREATE TRIGGER ts_insert_blocker BEFORE INSERT ON sms.outbound_messages_telco FOR EACH ROW EXECUTE FUNCTION _timescaledb_internal.insert_blocker();
-
-
---
 -- Name: lrn_usage_rollups lrn_usage_rollups_client_id_fkey; Type: FK CONSTRAINT; Schema: billing; Owner: postgres
 --
 
@@ -5577,7 +5524,7 @@ GRANT ALL ON FUNCTION sms.send_message(profile_id uuid, "to" public.phone_number
 -- Name: TABLE sending_locations; Type: ACL; Schema: sms; Owner: postgres
 --
 
-GRANT SELECT,INSERT,REFERENCES,TRIGGER ON TABLE sms.sending_locations TO client;
+GRANT SELECT,INSERT,REFERENCES,TRIGGER,MAINTAIN ON TABLE sms.sending_locations TO client;
 
 
 --
@@ -5639,4 +5586,6 @@ GRANT SELECT ON TABLE sms.sending_accounts_as_json TO client;
 --
 -- PostgreSQL database dump complete
 --
+
+\unrestrict igZjhV2NqouFddmPFphqVoOM3JnXb9BQFtNxfBCTDzTK1G5qyYbN2cg6zYlhoV5
 

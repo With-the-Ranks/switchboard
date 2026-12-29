@@ -27,10 +27,10 @@ jobs:
 
     services:
       postgres:
-        image: registry.opensource.zalan.do/acid/spilo-14:2.1-p6
+        image: ghcr.io/zalando/spilo-18:4.1-p2
         env:
           ALLOW_NOSSL: 'true'
-          PGVERSION: '14'
+          PGVERSION: '18'
           SPILO_PROVIDER: local
           PGUSER_SUPERUSER: postgres
           PGPASSWORD_SUPERUSER: zalando

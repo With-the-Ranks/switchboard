@@ -27,10 +27,12 @@ CONTAINER_ID=$(docker container run -d  \
   --platform linux/amd64 \
   -p $PG_HOST_PORT:5432  \
   -e ALLOW_NOSSL=true \
+  -e PGVERSION=18 \
+  -e SPILO_PROVIDER=local \
   -e POSTGRES_DB=postgres \
   -e POSTGRES_USER=postgres \
   -e POSTGRES_PASSWORD=zalando \
-  registry.opensource.zalan.do/acid/spilo-14:2.1-p6)
+  ghcr.io/zalando/spilo-18:4.1-p2)
 
 
 retVal=$?
@@ -38,6 +40,11 @@ if [ $retVal -ne 0 ]; then
   echo "Failed to start container"
   exit $retVal
 fi
+
+# Stop at the first failure so a bad run never overwrites the dump,
+# and remove the container however the script exits
+set -e
+trap 'rm -f ./schema-dump.sql.tmp; docker rm -f -v "$CONTAINER_ID" >/dev/null' EXIT
 
 # Crude wait for container to be ready
 export PROD_POSTGRES_URL=postgres://postgres:zalando@127.0.0.1:$PG_HOST_PORT/postgres
@@ -51,7 +58,8 @@ psql --no-psqlrc $PROD_POSTGRES_URL -c "create database switchboard;";
 export PROD_POSTGRES_URL=postgres://postgres:zalando@127.0.0.1:$PG_HOST_PORT/switchboard
 
 # Run the migrations against the temporary Docker container
-NODE_ENV=production yarn migrate:worker && NODE_ENV=production yarn migrate up
+NODE_ENV=production yarn migrate:worker
+NODE_ENV=production yarn migrate up
 
 # Dump the schema using the pegged pg_dump version in the container
 docker exec -e PGPASSWORD=zalando $CONTAINER_ID pg_dump -U postgres -d switchboard --schema-only  \
@@ -61,6 +69,6 @@ docker exec -e PGPASSWORD=zalando $CONTAINER_ID pg_dump -U postgres -d switchboa
   --schema geo  \
   --schema sms  \
   --schema worker  \
-  > ./schema-dump.sql
+  > ./schema-dump.sql.tmp
 
-docker kill $CONTAINER_ID 1>/dev/null
+mv ./schema-dump.sql.tmp ./schema-dump.sql
