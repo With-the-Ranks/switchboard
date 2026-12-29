@@ -4,7 +4,7 @@ metadata:
   name: postgres
   namespace: numbers
 spec:
-  version: "11.2"
+  version: "18.3"
   replicas: 1
   # standbyMode: Hot
   nodeSelector:
