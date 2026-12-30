@@ -32,12 +32,10 @@ const RecentlySentSchema = z.object({
  *
  * This reads sms.outbound_messages rather than the routing or telco tables so that
  * messages still waiting to be processed by the worker are included.
- *
- * This is a POST so that message bodies are kept out of URLs, which are logged.
  */
-app.post('/recently-sent', auth.client, async (req, res) => {
+app.get('/recently-sent', auth.client, async (req, res) => {
   const { client: clientId } = req as ClientAuthenticatedRequest;
-  const parsed = RecentlySentSchema.safeParse(req.body);
+  const parsed = RecentlySentSchema.safeParse(req.query);
 
   if (!parsed.success) {
     return res.status(400).json({

@@ -22,7 +22,7 @@ SENT_AT.setMilliseconds(0);
 const afterSent = (ms: number) =>
   new Date(SENT_AT.getTime() + ms).toISOString();
 
-describe('POST /messages/recently-sent', () => {
+describe('GET /messages/recently-sent', () => {
   let pool: Pool;
   let token: string;
   let profileId: string;
@@ -33,9 +33,9 @@ describe('POST /messages/recently-sent', () => {
 
   const check = (payload: Record<string, unknown>) =>
     supertest(app)
-      .post('/messages/recently-sent')
+      .get('/messages/recently-sent')
       .set('token', token)
-      .send({
+      .query({
         profile_id: profileId,
         to_number: toNumber,
         since: minutesAgo(15),
@@ -94,7 +94,7 @@ describe('POST /messages/recently-sent', () => {
   afterAll(() => pool.end());
 
   test('returns 401 without an auth token', async () => {
-    const response = await supertest(app).post('/messages/recently-sent');
+    const response = await supertest(app).get('/messages/recently-sent');
     expect(response.status).toBe(401);
   });
 
