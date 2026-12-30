@@ -1811,14 +1811,14 @@ asn1@^0.2.4:
   dependencies:
     safer-buffer "~2.1.0"
 
-assemble-numbers-client@1.2.1:
-  version "1.2.1"
-  resolved "https://registry.yarnpkg.com/assemble-numbers-client/-/assemble-numbers-client-1.2.1.tgz#73aeb208eba945d4fcfe518089c440ea523d5794"
-  integrity sha512-nCIsGUEFoRRkqQcp8NmnS5yGUDculFLogqDJ16p2RU4VXwMawm6d+vOpQdkVbXvm7tgyIaI3NWfnmo9LyoZFMg==
+assemble-numbers-client@^1.3.0:
+  version "1.3.0"
+  resolved "https://registry.yarnpkg.com/assemble-numbers-client/-/assemble-numbers-client-1.3.0.tgz#89c29cb704d3a0be622b3d4470f3904fdecc0a91"
+  integrity sha512-14cL49dyt/UGM6Uo53CCIn2gKYdyX/vVvge9q+dkpafPyAt/jrB4hQ5o4TZVcYbd4kYjDbogHqN1HfnSwumLLw==
   dependencies:
-    lodash "^4.17.14"
+    lodash "^4.17.21"
     sha.js "^2.4.11"
-    superagent "^5.1.0"
+    superagent "^6.1.0"
     superagent-graphql "^0.1.2"
 
 astral-regex@^2.0.0:
@@ -8035,10 +8035,27 @@ superagent@^3.8.3:
     qs "^6.5.1"
     readable-stream "^2.3.5"
 
-superagent@^5.0.6, superagent@^5.1.0:
+superagent@^5.0.6:
   version "5.3.1"
   resolved "https://registry.yarnpkg.com/superagent/-/superagent-5.3.1.tgz#d62f3234d76b8138c1320e90fa83dc1850ccabf1"
   integrity sha512-wjJ/MoTid2/RuGCOFtlacyGNxN9QLMgcpYLDQlWFIhhdJ93kNscFonGvrpAHSCVjRVj++DGCglocF7Aej1KHvQ==
+  dependencies:
+    component-emitter "^1.3.0"
+    cookiejar "^2.1.2"
+    debug "^4.1.1"
+    fast-safe-stringify "^2.0.7"
+    form-data "^3.0.0"
+    formidable "^1.2.2"
+    methods "^1.1.2"
+    mime "^2.4.6"
+    qs "^6.9.4"
+    readable-stream "^3.6.0"
+    semver "^7.3.2"
+
+superagent@^6.1.0:
+  version "6.1.0"
+  resolved "https://registry.yarnpkg.com/superagent/-/superagent-6.1.0.tgz#09f08807bc41108ef164cfb4be293cebd480f4a6"
+  integrity sha512-OUDHEssirmplo3F+1HWKUrUjvnQuA+nZI6i/JJBdXb5eq9IyEQwPyPpqND+SSsxf6TygpBEkUjISVRN4/VOpeg==
   dependencies:
     component-emitter "^1.3.0"
     cookiejar "^2.1.2"

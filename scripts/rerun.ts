@@ -8,6 +8,12 @@ if (!process.env.SWITCHBOARD_API_KEY) {
   throw new Error('SWITCHBOARD_API_KEY envvar undefined');
 }
 
+// ISO 8601 datetime after which re-sent messages should no longer go out
+const sendBefore = process.env.SEND_BEFORE;
+if (!sendBefore) {
+  throw new Error('SEND_BEFORE envvar undefined');
+}
+
 const pool = new Pool({ connectionString: process.env.SPOKE_DATABASE_URL });
 const numbersClient = new assembleNumbersClient({
   apiKey: process.env.SWITCHBOARD_API_KEY,
@@ -47,6 +53,7 @@ const resendMessage = async (
       profileId,
       body: text,
       to: contactNumber,
+      sendBefore,
     });
 
     const serviceId = sent.data.sendMessage.outboundMessage.id;
