@@ -1,6 +1,6 @@
-import assembleNumbersClient from 'assemble-numbers-client';
 import chunk from 'lodash/chunk';
 import { Pool } from 'pg';
+import switchboardClient from 'switchboard-client';
 
 /* tslint:disable */
 
@@ -8,8 +8,14 @@ if (!process.env.SWITCHBOARD_API_KEY) {
   throw new Error('SWITCHBOARD_API_KEY envvar undefined');
 }
 
+// ISO 8601 datetime after which re-sent messages should no longer go out
+const sendBefore = process.env.SEND_BEFORE;
+if (!sendBefore) {
+  throw new Error('SEND_BEFORE envvar undefined');
+}
+
 const pool = new Pool({ connectionString: process.env.SPOKE_DATABASE_URL });
-const numbersClient = new assembleNumbersClient({
+const client = new switchboardClient({
   apiKey: process.env.SWITCHBOARD_API_KEY,
 });
 
@@ -42,11 +48,12 @@ const resendMessage = async (
   contactZipCode: string
 ) => {
   try {
-    const sent = await numbersClient.sms.sendMessage({
+    const sent = await client.sms.sendMessage({
       contactZipCode,
       profileId,
       body: text,
       to: contactNumber,
+      sendBefore,
     });
 
     const serviceId = sent.data.sendMessage.outboundMessage.id;
@@ -109,7 +116,7 @@ const rerun = async (timezone: string) => {
   }
 
   // for each
-  // send each message using numbers-client
+  // send each message using switchboard-client
   // update service id and send status
 };
 

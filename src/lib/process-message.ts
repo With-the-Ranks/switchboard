@@ -70,7 +70,7 @@ export const getNumberForSendingLocation = async (
     [sendingLocationId]
   );
 
-  if (rowCount < 1) {
+  if ((rowCount ?? 0) < 1) {
     // TODO: throw new Incorrect10DlcNumberCountError
     throw new Error(`Incorrect10DlcNumberCountError: Sending Location 
     ${sendingLocationId}`);
