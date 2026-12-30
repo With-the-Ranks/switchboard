@@ -28,7 +28,8 @@ const RecentlySentSchema = z.object({
 });
 
 /**
- * Check whether a message was recently requested to a number from a profile.
+ * Find the newest message recently requested to a number from a profile. message_id
+ * is null when there is none.
  *
  * This reads sms.outbound_messages rather than the routing or telco tables so that
  * messages still waiting to be processed by the worker are included.
@@ -66,23 +67,23 @@ app.get('/recently-sent', auth.client, async (req, res) => {
     }
 
     const {
-      rows: [{ recently_sent }],
-    } = await pgPool.query<{ recently_sent: boolean }>(
+      rows: [message],
+    } = await pgPool.query<{ id: string }>(
       `
-        select exists (
-          select 1
-          from sms.outbound_messages
-          where to_number = $1
-            and profile_id = $2
-            -- created_at is truncated to the second
-            and created_at >= date_trunc('second', $3::timestamptz)::timestamp
-            and ($4::text is null or body = $4)
-        ) as recently_sent
+        select id
+        from sms.outbound_messages
+        where to_number = $1
+          and profile_id = $2
+          -- created_at is truncated to the second
+          and created_at >= date_trunc('second', $3::timestamptz)::timestamp
+          and ($4::text is null or body = $4)
+        order by created_at desc
+        limit 1
       `,
       [toNumber, profile_id, since, body ?? null]
     );
 
-    return res.json({ recently_sent });
+    return res.json({ message_id: message?.id ?? null });
   } catch (err) {
     logger.error('error in recently-sent: ', errToObj(err));
     return res.status(500).json({ error: 'Internal server error' });
