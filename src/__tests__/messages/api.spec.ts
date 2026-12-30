@@ -12,6 +12,16 @@ import { withReplicaMode } from '../helpers';
 
 const SENT_BODY = "Hi! It's Sam 👋";
 
+const minutesAgo = (minutes: number) =>
+  new Date(Date.now() - minutes * 60 * 1000).toISOString();
+
+// Message timestamps are stored truncated to the second
+const SENT_AT = new Date(minutesAgo(10));
+SENT_AT.setMilliseconds(0);
+
+const afterSent = (ms: number) =>
+  new Date(SENT_AT.getTime() + ms).toISOString();
+
 describe('POST /messages/recently-sent', () => {
   let pool: Pool;
   let token: string;
@@ -19,7 +29,6 @@ describe('POST /messages/recently-sent', () => {
   let siblingProfileId: string;
   let otherClientProfileId: string;
 
-  // Sent 10 minutes ago
   const toNumber = '+12125550123';
 
   const check = (payload: Record<string, unknown>) =>
@@ -29,7 +38,7 @@ describe('POST /messages/recently-sent', () => {
       .send({
         profile_id: profileId,
         to_number: toNumber,
-        interval: '15 minutes',
+        since: minutesAgo(15),
         ...payload,
       });
 
@@ -74,10 +83,10 @@ describe('POST /messages/recently-sent', () => {
           `
             insert into sms.outbound_messages
               (profile_id, to_number, stage, body, contact_zip_code, created_at)
-            select id, $2, 'processing', $3, '10001', now() - interval '10 minutes'
+            select id, $2, 'processing', $3, '10001', $4::timestamptz::timestamp
             from unnest($1::uuid[]) as id
           `,
-          [[profileId, otherClientProfileId], toNumber, SENT_BODY]
+          [[profileId, otherClientProfileId], toNumber, SENT_BODY, SENT_AT]
         )
       );
     });
@@ -94,11 +103,12 @@ describe('POST /messages/recently-sent', () => {
     ['missing to_number', { to_number: undefined }],
     ['invalid to_number', { to_number: 'abc' }],
     ['malformed profile_id', { profile_id: 'abc' }],
-    ['missing interval', { interval: undefined }],
-    ['unparseable interval', { interval: 'a while' }],
-    ['overflowing interval', { interval: '99999999999 years' }],
-    ['interval over the maximum', { interval: '61 minutes' }],
-    ['negative interval', { interval: '-5 minutes' }],
+    ['missing since', { since: undefined }],
+    ['unparseable since', { since: '5 minutes ago' }],
+    ['impossible since', { since: '2026-13-45T00:00:00Z' }],
+    ['since without a timezone', { since: minutesAgo(15).replace('Z', '') }],
+    ['since over an hour ago', { since: minutesAgo(61) }],
+    ['since in the future', { since: minutesAgo(-5) }],
   ])('returns 400 for %s', async (_name, payload) => {
     const response = await check(payload);
     expect(response.status).toBe(400);
@@ -110,13 +120,23 @@ describe('POST /messages/recently-sent', () => {
   });
 
   test.each([
-    ['a message within the interval', {}, true],
-    ['the maximum interval', { interval: '1 hour' }, true],
+    ['a message after since', {}, true],
+    ['since almost an hour ago', { since: minutesAgo(59) }, true],
+    [
+      'since with an offset',
+      { since: minutesAgo(15).replace('Z', '+00:00') },
+      true,
+    ],
+    [
+      'since in the same second as the message',
+      { since: afterSent(900) },
+      true,
+    ],
     ['an unnormalized number', { to_number: '(212) 555-0123' }, true],
     ['a matching body', { body: SENT_BODY }, true],
     ['a different body', { body: 'Something else' }, false],
     ['an empty body', { body: '' }, false],
-    ['a message older than the interval', { interval: '5 mins' }, false],
+    ['a message just before since', { since: afterSent(1000) }, false],
     ['a different number', { to_number: '+12125550124' }, false],
   ])('handles %s', async (_name, payload, expected) => {
     const response = await check(payload);
