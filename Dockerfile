@@ -1,11 +1,11 @@
 ### Dependency Cacher
 ### -------------------------
-FROM endeveit/docker-jq:latest as deps
+FROM node:24.24.0-alpine AS deps
 
 # To prevent cache invalidation from changes in fields other than dependencies
 # https://stackoverflow.com/a/59606373
 COPY package.json /tmp
-RUN jq '{ dependencies, devDependencies, resolutions }' < /tmp/package.json > /tmp/deps.json
+RUN node -e "const { dependencies, devDependencies, resolutions } = require('/tmp/package.json'); require('fs').writeFileSync('/tmp/deps.json', JSON.stringify({ dependencies, devDependencies, resolutions }))"
 
 
 ### Fat Build
@@ -17,7 +17,7 @@ WORKDIR /usr/numbers
 # Cache dependencies
 COPY --from=deps /tmp/deps.json ./package.json
 COPY yarn.lock ./
-RUN yarn install --frozen-lockfile
+RUN yarn install --frozen-lockfile && yarn cache clean
 
 # Copy application codebase
 COPY . .
@@ -33,7 +33,7 @@ WORKDIR /usr/numbers
 # Install and cache production dependencies
 COPY --from=deps /tmp/deps.json ./package.json
 COPY yarn.lock ./
-RUN yarn install --production --frozen-lockfile
+RUN yarn install --production --frozen-lockfile && yarn cache clean
 
 # Copy only the built source
 COPY --from=builder /usr/numbers/dist ./dist

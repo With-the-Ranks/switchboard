@@ -43,9 +43,6 @@ jobs:
       NODE_ENV: test
       BASE_URL: 'localhost:3000'
       TEST_POSTGRES_URL: 'postgres://postgres:zalando@postgres:5432/postgres'
-      TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
-      TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
-      TELNYX_API_KEY: ${{ secrets.TELNYX_API_KEY }}
 
     steps:
       - name: checkout
