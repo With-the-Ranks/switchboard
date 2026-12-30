@@ -80,7 +80,7 @@
     "db-migrate": "^0.11.13",
     "db-migrate-pg": "^1.2.2",
     "dotenv": "^18.0.10",
-    "envalid": "^8",
+    "envalid": "^9",
     "express": "^4.17.1",
     "express-winston": "^3.3.0",
     "faker": "^4.1.0",
