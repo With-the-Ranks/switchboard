@@ -16,6 +16,7 @@ import {
 describe('GET /routing/get-number-for-contact', () => {
   let pool: Pool;
   let accessToken: string;
+  let otherClientAccessToken: string;
 
   let toNumberWithMapping: string;
   let expectedFromNumber: string;
@@ -27,13 +28,27 @@ describe('GET /routing/get-number-for-contact', () => {
   beforeAll(async () => {
     pool = new Pool({ connectionString: config.databaseUrl });
 
+    const clientName = `routing-api-test-${faker.random.uuid()}`;
     const registerResponse = await supertest(app)
       .post('/admin/register')
       .set('token', config.adminAccessToken)
-      .send({ name: `routing-api-test-${faker.random.uuid()}` });
+      .send({ name: clientName });
     accessToken = registerResponse.body.access_token;
 
+    const otherRegisterResponse = await supertest(app)
+      .post('/admin/register')
+      .set('token', config.adminAccessToken)
+      .send({ name: `routing-api-test-${faker.random.uuid()}` });
+    otherClientAccessToken = otherRegisterResponse.body.access_token;
+
     await withClient(pool, async (client) => {
+      const {
+        rows: [{ id: clientId }],
+      } = await client.query<{ id: string }>(
+        'select id from billing.clients where name = $1',
+        [clientName]
+      );
+
       const setCallingLimit = (profileId: string) =>
         client.query(
           `UPDATE sms.profiles SET daily_calling_limit = 50 WHERE id = $1`,
@@ -51,7 +66,7 @@ describe('GET /routing/get-number-for-contact', () => {
         profile: {
           type: 'create',
           triggers: true,
-          client: { type: 'create' },
+          client: { type: 'existing', id: clientId },
           sending_account: { type: 'existing', id: sa1.id },
           profile_service_configuration: {
             type: 'create',
@@ -83,7 +98,7 @@ describe('GET /routing/get-number-for-contact', () => {
         profile: {
           type: 'create',
           triggers: true,
-          client: { type: 'create' },
+          client: { type: 'existing', id: clientId },
           sending_account: { type: 'existing', id: sa2.id },
           profile_service_configuration: {
             type: 'create',
@@ -104,7 +119,7 @@ describe('GET /routing/get-number-for-contact', () => {
       });
       const emptyProfile = await createProfile(client, {
         triggers: true,
-        client: { type: 'create' },
+        client: { type: 'existing', id: clientId },
         sending_account: { type: 'existing', id: sa3.id },
         profile_service_configuration: {
           type: 'create',
@@ -140,6 +155,20 @@ describe('GET /routing/get-number-for-contact', () => {
 
     expect(response.status).toBe(400);
     expect(response.body.error).toContain('required');
+  });
+
+  test("returns 404 for another client's profile", async () => {
+    const response = await supertest(app)
+      .get('/routing/get-number-for-contact')
+      .set('token', otherClientAccessToken)
+      .query({
+        to_number: toNumberWithMapping,
+        profile_id: profileIdWithMapping,
+        contact_zip_code: '10001',
+      });
+
+    expect(response.status).toBe(404);
+    expect(response.body.error).toBe('Profile not found');
   });
 
   test('returns the existing from_number when a mapping already exists', async () => {

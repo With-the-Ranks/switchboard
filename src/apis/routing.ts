@@ -40,8 +40,8 @@ app.get('/get-number-for-contact', auth.client, async (req, res) => {
     const {
       rows: [profile],
     } = await client.query<{ daily_calling_limit: number | null }>(
-      'select daily_calling_limit from sms.profiles where id = $1',
-      [profile_id]
+      'select daily_calling_limit from sms.profiles where id = $1 and client_id = $2',
+      [profile_id, authnReq.client]
     );
 
     if (!profile) {
