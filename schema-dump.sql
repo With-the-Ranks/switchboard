@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict switchboard
+\restrict igZjhV2NqouFddmPFphqVoOM3JnXb9BQFtNxfBCTDzTK1G5qyYbN2cg6zYlhoV5
 
 -- Dumped from database version 18.3 (Ubuntu 18.3-1.pgdg22.04+1)
 -- Dumped by pg_dump version 18.3 (Ubuntu 18.3-1.pgdg22.04+1)
@@ -5587,5 +5587,5 @@ GRANT SELECT ON TABLE sms.sending_accounts_as_json TO client;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict switchboard
+\unrestrict igZjhV2NqouFddmPFphqVoOM3JnXb9BQFtNxfBCTDzTK1G5qyYbN2cg6zYlhoV5
 

@@ -63,7 +63,6 @@ NODE_ENV=production yarn migrate up
 
 # Dump the schema using the pegged pg_dump version in the container
 docker exec -e PGPASSWORD=zalando $CONTAINER_ID pg_dump -U postgres -d switchboard --schema-only  \
-  --restrict-key=switchboard \
   --schema public \
   --schema billing  \
   --schema lookup  \
