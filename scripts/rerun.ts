@@ -1,6 +1,6 @@
-import assembleNumbersClient from 'assemble-numbers-client';
 import chunk from 'lodash/chunk';
 import { Pool } from 'pg';
+import switchboardClient from 'switchboard-client';
 
 /* tslint:disable */
 
@@ -15,7 +15,7 @@ if (!sendBefore) {
 }
 
 const pool = new Pool({ connectionString: process.env.SPOKE_DATABASE_URL });
-const numbersClient = new assembleNumbersClient({
+const client = new switchboardClient({
   apiKey: process.env.SWITCHBOARD_API_KEY,
 });
 
@@ -48,7 +48,7 @@ const resendMessage = async (
   contactZipCode: string
 ) => {
   try {
-    const sent = await numbersClient.sms.sendMessage({
+    const sent = await client.sms.sendMessage({
       contactZipCode,
       profileId,
       body: text,
@@ -116,7 +116,7 @@ const rerun = async (timezone: string) => {
   }
 
   // for each
-  // send each message using numbers-client
+  // send each message using switchboard-client
   // update service id and send status
 };
 

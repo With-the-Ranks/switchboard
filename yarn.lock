@@ -1811,16 +1811,6 @@ asn1@^0.2.4:
   dependencies:
     safer-buffer "~2.1.0"
 
-assemble-numbers-client@^1.3.0:
-  version "1.3.0"
-  resolved "https://registry.yarnpkg.com/assemble-numbers-client/-/assemble-numbers-client-1.3.0.tgz#89c29cb704d3a0be622b3d4470f3904fdecc0a91"
-  integrity sha512-14cL49dyt/UGM6Uo53CCIn2gKYdyX/vVvge9q+dkpafPyAt/jrB4hQ5o4TZVcYbd4kYjDbogHqN1HfnSwumLLw==
-  dependencies:
-    lodash "^4.17.21"
-    sha.js "^2.4.11"
-    superagent "^6.1.0"
-    superagent-graphql "^0.1.2"
-
 astral-regex@^2.0.0:
   version "2.0.0"
   resolved "https://registry.yarnpkg.com/astral-regex/-/astral-regex-2.0.0.tgz#483143c567aeed4785759c0865786dc77d7d2e31"
@@ -8127,6 +8117,16 @@ supports-preserve-symlinks-flag@^1.0.0:
   version "1.0.0"
   resolved "https://registry.yarnpkg.com/supports-preserve-symlinks-flag/-/supports-preserve-symlinks-flag-1.0.0.tgz#6eda4bd344a3c94aea376d4cc31bc77311039e09"
   integrity sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w==
+
+switchboard-client@^1.5.2:
+  version "1.5.2"
+  resolved "https://registry.yarnpkg.com/switchboard-client/-/switchboard-client-1.5.2.tgz#381e10fe89438db7147ad7210ebb237efca09412"
+  integrity sha512-05G9Kyvx9oiqLxNvkPg5DhBGQRUxlz/nx2N+ZQajIVTXnJwikciLhWSbr6m1YZqIraJ0VoH+fK1QdnveOUqi5w==
+  dependencies:
+    lodash "^4.17.21"
+    sha.js "^2.4.11"
+    superagent "^6.1.0"
+    superagent-graphql "^0.1.2"
 
 symbol-observable@^1.0.4:
   version "1.2.0"
