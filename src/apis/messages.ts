@@ -18,6 +18,10 @@ const RecentlySentSchema = z.object({
   body: z.string().optional(),
 });
 
+// The lookup scans every message created within the interval using the created_at index,
+// so longer intervals would need an index on to_number
+const MAX_INTERVAL = '1 hour';
+
 const INVALID_INTERVAL_CODES: string[] = [
   PostgresErrorCodes.InvalidDatetimeFormat,
   PostgresErrorCodes.DatetimeFieldOverflow,
@@ -55,21 +59,25 @@ app.post('/recently-sent', auth.client, async (req, res) => {
   try {
     const {
       rows: [profile],
-    } = await pgPool.query<{ is_positive: boolean }>(
+    } = await pgPool.query<{ is_allowed_interval: boolean }>(
       `
-        select $3::interval > interval '0' as is_positive
+        select
+          $3::interval > interval '0'
+            and $3::interval <= $4::interval as is_allowed_interval
         from sms.profiles
         where id = $1 and client_id = $2
       `,
-      [profile_id, clientId, interval]
+      [profile_id, clientId, interval, MAX_INTERVAL]
     );
 
     if (!profile) {
       return res.status(404).json({ error: 'Profile not found' });
     }
 
-    if (!profile.is_positive) {
-      return res.status(400).json({ error: 'interval must be positive' });
+    if (!profile.is_allowed_interval) {
+      return res.status(400).json({
+        error: `interval must be positive and at most ${MAX_INTERVAL}`,
+      });
     }
 
     const {

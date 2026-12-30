@@ -97,7 +97,7 @@ describe('POST /messages/recently-sent', () => {
     ['missing interval', { interval: undefined }],
     ['unparseable interval', { interval: 'a while' }],
     ['overflowing interval', { interval: '99999999999 years' }],
-    ['out of range timestamp', { interval: '100000 years' }],
+    ['interval over the maximum', { interval: '61 minutes' }],
     ['negative interval', { interval: '-5 minutes' }],
   ])('returns 400 for %s', async (_name, payload) => {
     const response = await check(payload);
@@ -111,6 +111,7 @@ describe('POST /messages/recently-sent', () => {
 
   test.each([
     ['a message within the interval', {}, true],
+    ['the maximum interval', { interval: '1 hour' }, true],
     ['an unnormalized number', { to_number: '(212) 555-0123' }, true],
     ['a matching body', { body: SENT_BODY }, true],
     ['a different body', { body: 'Something else' }, false],
