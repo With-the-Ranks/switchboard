@@ -10,7 +10,7 @@ yarn dev              # Run server once (NODE_ENV=development)
 yarn dev:watch        # Run server with file-watching restart
 
 # Testing
-yarn test             # Lint + unit tests (full CI suite)
+yarn test             # Lint + unit tests (CI also runs `yarn build` and hadolint)
 yarn test:unit        # Jest only (NODE_ENV=test, requires switchboard_test DB)
 yarn test:lint        # tslint + prettier check only
 
@@ -92,5 +92,5 @@ Migrations use [db-migrate](https://db-migrate.readthedocs.io/) with SQL files, 
 ## Conventions
 
 - Commits must follow Conventional Commits (enforced by commitlint + husky). Use `yarn commit` for the interactive prompt.
-- TypeScript strict mode is not enabled; tslint with `tslint-config-airbnb` is the linter.
+- TypeScript strict mode is enabled (`tsconfig.json`); tslint with `tslint-config-airbnb` is the linter.
 - Zod schemas are used for validating job payloads and external API responses; schema names are `PascalCase` with a `Schema` suffix with `// tslint:disable-next-line: variable-name` suppression above each.
