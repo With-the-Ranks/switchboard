@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [6.2.1](https://github.com/politics-rewired/switchboard/compare/v6.2.0...v6.2.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** update dependencies to clear security advisories ([#28](https://github.com/politics-rewired/switchboard/issues/28)) ([7d2c344](https://github.com/politics-rewired/switchboard/commit/7d2c3443b9d3aa3e68e2414fb88ef952e1b6ce3c))
+
 ## [6.2.0](https://github.com/politics-rewired/switchboard/compare/v6.1.0...v6.2.0) (2026-12-30)
 
 
