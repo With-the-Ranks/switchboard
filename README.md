@@ -35,6 +35,8 @@ psql -c "create user postgres;"
 
 ### Bootstrap database and run tests
 
+Switchboard runs on PostgreSQL 18 with TimescaleDB.
+
 [Install timescaledb](https://docs.timescale.com/install/latest/self-hosted/)
 
 ```
