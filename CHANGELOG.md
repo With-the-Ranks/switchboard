@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.3.0](https://github.com/With-the-Ranks/switchboard/compare/v6.2.1...v6.3.0) (2026-12-30)
+
+
+### Features
+
+* return message id from recently-sent endpoint ([#37](https://github.com/With-the-Ranks/switchboard/issues/37)) ([6106b97](https://github.com/With-the-Ranks/switchboard/commit/6106b97bd25d46a2b00149cc79f9c8da27dba294))
+
+
+### Bug Fixes
+
+* **deps:** upgrade envalid to 8 and zod to 4 ([#32](https://github.com/With-the-Ranks/switchboard/issues/32)) ([70374d3](https://github.com/With-the-Ranks/switchboard/commit/70374d39393c25448abda5f785cf8acff65eb04e))
+* **deps:** upgrade envalid to 9 ([#35](https://github.com/With-the-Ranks/switchboard/issues/35)) ([6fe9db6](https://github.com/With-the-Ranks/switchboard/commit/6fe9db6c25b83187776b341e029a486e607224b2))
+
+
+### Backend Changes
+
+* **deps:** upgrade dev tools to clear security alerts ([#33](https://github.com/With-the-Ranks/switchboard/issues/33)) ([f236383](https://github.com/With-the-Ranks/switchboard/commit/f2363833f96683c53b6055e137b7ca5b50f9d3f8))
+* replace standard-version with release-please ([#34](https://github.com/With-the-Ranks/switchboard/issues/34)) ([d1d9f3b](https://github.com/With-the-Ranks/switchboard/commit/d1d9f3b412681ad5f586bcf02a4abc702800e2e1))
+
 ### [6.2.1](https://github.com/politics-rewired/switchboard/compare/v6.2.0...v6.2.1) (2026-12-30)
 
 
