@@ -1043,21 +1043,25 @@ describe('sms.tg__phone_number_requests__fulfill', () => {
 
           await resolveMessagesAwaitingFromNumber(client, foundJob.payload);
 
+          // Other suites share this database, so only count this test's rows
           const {
             rows: [{ count: countNumbers }],
-          } = await client.query('select count(*) from sms.phone_numbers');
+          } = await client.query(
+            'select count(*) from sms.phone_numbers where sending_location_id = $1',
+            [sendingLocationId]
+          );
           const {
             rows: [{ count: countQueued }],
           } = await client.query(
-            'select count(*) from sms.outbound_messages_routing where stage = $1',
-            ['queued']
+            'select count(*) from sms.outbound_messages_routing where stage = $1 and sending_location_id = $2',
+            ['queued', sendingLocationId]
           );
 
           const {
             rows: [{ count: countQueuedWithSendAfter }],
           } = await client.query(
-            'select count(*) from sms.outbound_messages_routing where stage = $1 and send_after is not null',
-            ['queued']
+            'select count(*) from sms.outbound_messages_routing where stage = $1 and sending_location_id = $2 and send_after is not null',
+            ['queued', sendingLocationId]
           );
 
           return [
