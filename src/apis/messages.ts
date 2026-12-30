@@ -28,8 +28,8 @@ const RecentlySentSchema = z.object({
 });
 
 /**
- * Check whether a message was recently requested to a number from a profile,
- * returning the id of the newest match.
+ * Find the newest message recently requested to a number from a profile. message_id
+ * is null when there is none.
  *
  * This reads sms.outbound_messages rather than the routing or telco tables so that
  * messages still waiting to be processed by the worker are included.
@@ -83,10 +83,7 @@ app.get('/recently-sent', auth.client, async (req, res) => {
       [toNumber, profile_id, since, body ?? null]
     );
 
-    return res.json({
-      recently_sent: message !== undefined,
-      message_id: message?.id ?? null,
-    });
+    return res.json({ message_id: message?.id ?? null });
   } catch (err) {
     logger.error('error in recently-sent: ', errToObj(err));
     return res.status(500).json({ error: 'Internal server error' });

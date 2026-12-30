@@ -146,7 +146,6 @@ describe('GET /messages/recently-sent', () => {
     const response = await check(payload);
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
-      recently_sent: expected,
       message_id: expected ? messageId : null,
     });
   });
@@ -154,6 +153,6 @@ describe('GET /messages/recently-sent', () => {
   test('ignores messages from other profiles', async () => {
     const response = await check({ profile_id: siblingProfileId });
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ recently_sent: false, message_id: null });
+    expect(response.body).toEqual({ message_id: null });
   });
 });
