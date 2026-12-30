@@ -103,7 +103,7 @@ jobs:
           password: ${{ secrets.GCR_JSON_KEY }}
 
       # Every push builds the image; only release tags publish it
-      - name: Build and push
+      - name: Build (push on release tags)
         uses: docker/build-push-action@v7
         with:
           context: .
