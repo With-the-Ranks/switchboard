@@ -28,6 +28,7 @@ describe('GET /messages/recently-sent', () => {
   let profileId: string;
   let siblingProfileId: string;
   let otherClientProfileId: string;
+  let messageId: string;
 
   const toNumber = '+12125550123';
 
@@ -78,16 +79,20 @@ describe('GET /messages/recently-sent', () => {
       token = crypt.encrypt(access_token);
 
       // Skip triggers so that no processing jobs are queued
-      await withReplicaMode(client, (replicaClient) =>
-        replicaClient.query(
+      await withReplicaMode(client, async (replicaClient) => {
+        const {
+          rows: [message],
+        } = await replicaClient.query<{ id: string }>(
           `
             insert into sms.outbound_messages
               (profile_id, to_number, stage, body, contact_zip_code, created_at)
             values ($1, $2, 'processing', $3, '10001', $4::timestamptz::timestamp)
+            returning id
           `,
           [profileId, toNumber, SENT_BODY, SENT_AT]
-        )
-      );
+        );
+        messageId = message.id;
+      });
     });
   });
 
@@ -140,12 +145,15 @@ describe('GET /messages/recently-sent', () => {
   ])('handles %s', async (_name, payload, expected) => {
     const response = await check(payload);
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ recently_sent: expected });
+    expect(response.body).toEqual({
+      recently_sent: expected,
+      message_id: expected ? messageId : null,
+    });
   });
 
   test('ignores messages from other profiles', async () => {
     const response = await check({ profile_id: siblingProfileId });
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ recently_sent: false });
+    expect(response.body).toEqual({ recently_sent: false, message_id: null });
   });
 });
