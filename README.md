@@ -56,28 +56,15 @@ yarn dev
 
 ## Releasing
 
-This project uses [`standard-version`](https://github.com/conventional-changelog/standard-version) to manage releases.
+Releases are managed by [release-please](https://github.com/googleapis/release-please).
+On every push to `main`, it opens or updates a release PR with the next version
+and changelog entries, based on the Conventional Commits since the last release.
 
-```sh
-yarn release
-```
+Merging that PR tags the release, creates the GitHub release, and publishes the
+Docker image.
 
-Other helpful options are:
-
-```sh
-# Preview the changes
-yarn release --dry-run
-# Specify the version manually
-yarn release --release-as 1.5.0
-# or the semver version type to bump
-yarn release --release-as minor
-# Specify an alpha release
-yarn release --prerelease
-# or the pre-release type
-yarn release --prerelease alpha
-```
-
-For all `standard-version` options see [CLI Usage](https://github.com/conventional-changelog/standard-version#cli-usage).
+To choose the version yourself, add a `Release-As: 7.0.0` footer to a commit on
+`main`.
 
 ## Deploying
 
