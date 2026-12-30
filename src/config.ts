@@ -1,9 +1,18 @@
-import { bool, cleanEnv, CleanEnv, host, num, port, str, url } from 'envalid';
+import dotenv from 'dotenv';
+import { bool, cleanEnv, host, num, port, str, url } from 'envalid';
 
-interface AppConfig extends CleanEnv {
+// Load .env before the environment is validated below
+dotenv.config({ quiet: true });
+
+interface AppConfig {
+  isDev: boolean;
+  isDevelopment: boolean;
+  isProd: boolean;
+  isProduction: boolean;
+  isTest: boolean;
   databaseUrl: string;
-  ddAgentHost: string;
-  ddDogstatsdPort: number;
+  ddAgentHost: string | undefined;
+  ddDogstatsdPort: number | undefined;
   ddTags: string[];
   dryRunMode: boolean;
   baseUrl: string;
@@ -13,10 +22,10 @@ interface AppConfig extends CleanEnv {
   adminAccessToken: string;
   applicationSecret: string;
   redisUrl: string | undefined;
-  telnyxApiKey: string; // For Telnyx v2 api (used for phone number lookups)
+  telnyxApiKey: string | undefined; // For Telnyx v2 api (used for phone number lookups)
   telnyxNumberSearchCount: number;
-  twilioAccountSid: string;
-  twilioAuthToken: string;
+  twilioAccountSid: string | undefined;
+  twilioAuthToken: string | undefined;
   port: number;
   mode: string;
   workerConcurrency: number;
@@ -59,6 +68,10 @@ const env = cleanEnv(process.env, {
   MMS_PER_SECOND: num({ default: 25 }),
   MMS_SURGE_COUNT: num({ default: 250 }),
   MODE: str({ default: 'DUAL' }),
+  NODE_ENV: str({
+    choices: ['development', 'test', 'production'],
+    default: 'production',
+  }),
   PORT: num({ default: 3000 }),
   POSTGRES_URL: url({ default: undefined }),
   PROD_POSTGRES_URL: url({ default: undefined }),
@@ -80,6 +93,17 @@ const envConfig = {
   isTest: env.isTest,
 };
 
+const databaseUrl = envConfig.isTest
+  ? env.TEST_POSTGRES_URL
+  : envConfig.isProduction
+  ? env.PROD_POSTGRES_URL
+  : env.POSTGRES_URL;
+
+if (databaseUrl === undefined) {
+  process.stdout.write('Missing valid database url environment variable\n');
+  process.exit(1);
+}
+
 const config: AppConfig = {
   ...envConfig,
   adminAccessToken: env.ADMIN_ACCESS_TOKEN,
@@ -87,11 +111,7 @@ const config: AppConfig = {
   applicationSecret: env.APPLICATION_SECRET,
   baseUrl: env.BASE_URL,
   checkOldMessagesForPrevMapping: env.CHECK_OLD_MESSAGES_FOR_PREV_MAPPING,
-  databaseUrl: envConfig.isTest
-    ? env.TEST_POSTGRES_URL
-    : envConfig.isProduction
-    ? env.PROD_POSTGRES_URL
-    : env.POSTGRES_URL,
+  databaseUrl,
   ddAgentHost: env.DD_AGENT_HOST,
   ddDogstatsdPort: env.DD_DOGSTATSD_PORT,
   ddTags: env.DD_TAGS.split(','),
@@ -116,10 +136,5 @@ const config: AppConfig = {
   twilioAuthToken: env.TWILIO_AUTH_TOKEN,
   workerConcurrency: env.WORKER_CONCURRENCY,
 };
-
-if (config.databaseUrl === undefined) {
-  process.stdout.write('Missing valid database url environment variable\n');
-  process.exit(1);
-}
 
 export default config;
