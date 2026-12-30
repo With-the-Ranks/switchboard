@@ -63,16 +63,17 @@ Redis stores phone-number-to-contact assignment state and rate-limit counters. T
 
 ### HTTP API surface
 
-| Path | Purpose |
-|---|---|
-| `/sms/graphql` | PostGraphile — primary client API (SMS sending, profile/location management) |
-| `/lookup/graphql` | PostGraphile — phone number lookup/LRN queries |
-| `/lookup/json` | REST — single-use phone number lookup |
-| `/routing/get-number-for-contact` | REST — resolve from-number for a contact without sending |
-| `/hooks/reply` | Webhook receiver — inbound messages from telcos |
-| `/hooks/status` | Webhook receiver — delivery reports from telcos |
-| `/hooks/bandwidth` | Webhook receiver — Bandwidth-specific events |
-| `/admin` | Admin operations (token-gated by `ADMIN_ACCESS_TOKEN`) |
+| Path                              | Purpose                                                                                   |
+| --------------------------------- | ----------------------------------------------------------------------------------------- |
+| `/sms/graphql`                    | PostGraphile — primary client API (SMS sending, profile/location management)              |
+| `/lookup/graphql`                 | PostGraphile — phone number lookup/LRN queries                                            |
+| `/lookup/json`                    | REST — single-use phone number lookup                                                     |
+| `/routing/get-number-for-contact` | REST — resolve from-number for a contact without sending                                  |
+| `/messages/recently-sent`         | REST (GET) — check whether a profile recently messaged a number, optionally matching body |
+| `/hooks/reply`                    | Webhook receiver — inbound messages from telcos                                           |
+| `/hooks/status`                   | Webhook receiver — delivery reports from telcos                                           |
+| `/hooks/bandwidth`                | Webhook receiver — Bandwidth-specific events                                              |
+| `/admin`                          | Admin operations (token-gated by `ADMIN_ACCESS_TOKEN`)                                    |
 
 Authentication is via a `token` HTTP header. Client tokens are encrypted with `APPLICATION_SECRET` (using `cryptr`). The PostGraphile endpoints translate the token into a PostgreSQL `role` + `client.id` setting for row-level security.
 
