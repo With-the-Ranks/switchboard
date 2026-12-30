@@ -1,0 +1,1 @@
+drop index sms.outbound_messages_to_number_created_at_idx;

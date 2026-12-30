@@ -11,6 +11,7 @@ import deliveryReports from './apis/delivery-reports';
 import lookup from './apis/graphql/lookup';
 import sms from './apis/graphql/sms';
 import lookupJson from './apis/lookup-json';
+import messages from './apis/messages';
 import replies from './apis/replies';
 import routing from './apis/routing';
 import { expressErrorLogger, expressLogger, statsd } from './logger';
@@ -58,6 +59,11 @@ app.use('/lookup/json', lookupJson);
  * For phone number routing (without sending a text)
  */
 app.use('/routing', routing);
+
+/**
+ * For checking on previously sent messages
+ */
+app.use('/messages', messages);
 
 /**
  * Postgraphile endpoints

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict igZjhV2NqouFddmPFphqVoOM3JnXb9BQFtNxfBCTDzTK1G5qyYbN2cg6zYlhoV5
+\restrict KYemJVkZHTEAPUIpY0pC2cMLEiOKmpUzmkudJBJYQSetoR7hvPuF0ANbVTna2g9
 
 -- Dumped from database version 18.3 (Ubuntu 18.3-1.pgdg22.04+1)
 -- Dumped by pg_dump version 18.3 (Ubuntu 18.3-1.pgdg22.04+1)
@@ -4735,6 +4735,13 @@ CREATE INDEX outbound_messages_telco_service_id ON sms.outbound_messages_telco U
 
 
 --
+-- Name: outbound_messages_to_number_created_at_idx; Type: INDEX; Schema: sms; Owner: postgres
+--
+
+CREATE INDEX outbound_messages_to_number_created_at_idx ON sms.outbound_messages USING btree (to_number, created_at DESC);
+
+
+--
 -- Name: phone_number_is_cordoned_partial_idx; Type: INDEX; Schema: sms; Owner: postgres
 --
 
@@ -5587,5 +5594,5 @@ GRANT SELECT ON TABLE sms.sending_accounts_as_json TO client;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict igZjhV2NqouFddmPFphqVoOM3JnXb9BQFtNxfBCTDzTK1G5qyYbN2cg6zYlhoV5
+\unrestrict KYemJVkZHTEAPUIpY0pC2cMLEiOKmpUzmkudJBJYQSetoR7hvPuF0ANbVTna2g9
 
