@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.3.1](https://github.com/With-the-Ranks/switchboard/compare/v6.3.0...v6.3.1) (2026-12-30)
+
+
+### Backend Changes
+
+* **deps:** remove unused packages and upgrade dev tools ([#38](https://github.com/With-the-Ranks/switchboard/issues/38)) ([9a5d479](https://github.com/With-the-Ranks/switchboard/commit/9a5d479fd5f49dac31ba74ddc91203842accdcfb))
+
 ## [6.3.0](https://github.com/With-the-Ranks/switchboard/compare/v6.2.1...v6.3.0) (2026-12-30)
 
 
