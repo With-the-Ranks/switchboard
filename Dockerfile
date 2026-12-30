@@ -10,14 +10,14 @@ RUN jq '{ dependencies, devDependencies, resolutions }' < /tmp/package.json > /t
 
 ### Fat Build
 ### -------------------------
-FROM node:24.2.0-alpine AS builder
+FROM node:24.24.0-alpine AS builder
 
 WORKDIR /usr/numbers
 
 # Cache dependencies
 COPY --from=deps /tmp/deps.json ./package.json
 COPY yarn.lock ./
-RUN yarn install
+RUN yarn install --frozen-lockfile
 
 # Copy application codebase
 COPY . .
@@ -26,14 +26,14 @@ RUN yarn run build
 
 ### Slim Deploy
 ### -------------------------
-FROM node:24.2.0-alpine
+FROM node:24.24.0-alpine
 
 WORKDIR /usr/numbers
 
 # Install and cache production dependencies
 COPY --from=deps /tmp/deps.json ./package.json
 COPY yarn.lock ./
-RUN yarn install --production
+RUN yarn install --production --frozen-lockfile
 
 # Copy only the built source
 COPY --from=builder /usr/numbers/dist ./dist

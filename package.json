@@ -35,8 +35,6 @@
     "fix:prettier": "prettier --no-editorconfig \"src/**/*.ts\" --write",
     "fix:tslint": "tslint --fix --project .",
     "update-dump": "./update-dump.sh",
-    "build-docker": "docker build . -t us-east4-docker.pkg.dev/assemble-services/switchboard/core:$(git rev-parse HEAD)",
-    "push-docker": "docker push us-east4-docker.pkg.dev/assemble-services/switchboard/core:$(git rev-parse HEAD)",
     "codegen:pg": "dotenv -- bash -c 'yarn schemats postgres \"$POSTGRES_URL\" -s sms --no-write-header --no-throw-on-missing-type -e -o src/lib/db-types.ts'",
     "tsnode": "ts-node --project tsconfig.json --files"
   },
