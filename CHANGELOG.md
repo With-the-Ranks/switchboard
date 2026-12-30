@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [6.2.0](https://github.com/politics-rewired/switchboard/compare/v6.1.0...v6.2.0) (2026-12-30)
+
+
+### Features
+
+* add endpoint to check for recently sent messages ([#26](https://github.com/politics-rewired/switchboard/issues/26)) ([361c100](https://github.com/politics-rewired/switchboard/commit/361c100b1277156e56b1ffebd17b503cd92f0ff5))
+
+
+### Bug Fixes
+
+* **routing:** check that the profile belongs to the client ([#27](https://github.com/politics-rewired/switchboard/issues/27)) ([9782b36](https://github.com/politics-rewired/switchboard/commit/9782b361f44397d9364f3604674082ad63f69b11))
+
+
+### Backend Changes
+
+* update postgres to v18 ([#22](https://github.com/politics-rewired/switchboard/issues/22)) ([8b38fc2](https://github.com/politics-rewired/switchboard/commit/8b38fc2e5f46a3eb78f2660471acbe53dd12dc5a))
+
 ## [6.1.0](https://github.com/politics-rewired/switchboard/compare/v6.0.1...v6.1.0) (2026-07-29)
 
 
