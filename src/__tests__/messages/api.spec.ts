@@ -83,10 +83,9 @@ describe('POST /messages/recently-sent', () => {
           `
             insert into sms.outbound_messages
               (profile_id, to_number, stage, body, contact_zip_code, created_at)
-            select id, $2, 'processing', $3, '10001', $4::timestamptz::timestamp
-            from unnest($1::uuid[]) as id
+            values ($1, $2, 'processing', $3, '10001', $4::timestamptz::timestamp)
           `,
-          [[profileId, otherClientProfileId], toNumber, SENT_BODY, SENT_AT]
+          [profileId, toNumber, SENT_BODY, SENT_AT]
         )
       );
     });
